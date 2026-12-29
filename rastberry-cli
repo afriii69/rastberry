@@ -1,0 +1,130 @@
+#!/bin/bash
+set -e
+
+p_dirr="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+pyt="$p_dirr/vrastberry/bin/python"
+pip="$p_dirr/vrastberry/bin/pip"
+
+if [ ! -x "$pyt" ]; then
+    echo "Rastberry environment not found."
+    echo "Run: sudo bash $p_dirr/install.sh"
+    exit 1
+fi
+
+cd "$p_dirr"
+
+case "${1:-help}" in
+
+    compile)
+        shift
+        exec "$pyt" "$p_dirr/compile.py" "$@"
+        ;;
+
+    run)
+        shift
+
+        export PYTHONPATH="$p_dirr:$PYTHONPATH"
+
+        script="${1:-$p_dirr/project/main.py}"
+
+        if [ "$#" -gt 0 ]; then
+            shift
+        fi
+
+        exec "$pyt" "$script" "$@"
+        ;;
+
+    lib)
+        shift
+
+        case "${1:-help}" in
+
+            install)
+                shift
+                if [ "$#" -eq 0 ]; then
+                    echo "Usage: rastberry lib install <package>"
+                    exit 1
+                fi
+                exec "$pip" install "$@"
+                ;;
+
+            uninstall)
+                shift
+                if [ "$#" -eq 0 ]; then
+                    echo "Usage: rastberry lib uninstall <package>"
+                    exit 1
+                fi
+                exec "$pip" uninstall "$@"
+                ;;
+
+            list)
+                exec "$pip" list
+                ;;
+
+            update)
+                shift
+                if [ "$#" -eq 0 ]; then
+                    echo "Usage: rastberry lib update <package>"
+                    exit 1
+                fi
+                exec "$pip" install --upgrade "$@"
+                ;;
+
+            freeze)
+                exec "$pip" freeze
+                ;;
+
+            help|--help|-h)
+                echo "Rastberry Library Manager"
+                echo ""
+                echo "Usage:"
+                echo "  rastberry lib install <package>"
+                echo "  rastberry lib uninstall <package>"
+                echo "  rastberry lib list"
+                echo "  rastberry lib update <package>"
+                echo "  rastberry lib freeze"
+                ;;
+
+            *)
+                echo "Unknown library command: $1"
+                exit 1
+                ;;
+        esac
+        ;;
+
+    install)
+        exec sudo bash "$p_dirr/install.sh"
+        ;;
+
+    version)
+        echo "Rastberry Bridge v1.0.0"
+        ;;
+
+    help|--help|-h)
+        echo "Rastberry Bridge CLI"
+        echo ""
+        echo "Usage:"
+        echo "  rastberry compile --board nano"
+        echo "  rastberry compile --board uno"
+        echo "  rastberry compile --board nano-old"
+        echo ""
+        echo "  rastberry run"
+        echo "  rastberry run project/oled_test.py"
+        echo ""
+        echo "  rastberry lib install <package>"
+        echo "  rastberry lib uninstall <package>"
+        echo "  rastberry lib list"
+        echo "  rastberry lib update <package>"
+        echo "  rastberry lib freeze"
+        echo ""
+        echo "  rastberry install"
+        echo "  rastberry version"
+        ;;
+
+    *)
+        echo "Unknown command: $1"
+        echo "Run 'rastberry help' for usage."
+        exit 1
+        ;;
+esac
