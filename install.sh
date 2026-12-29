@@ -12,8 +12,6 @@ cd "$p_dir"
 
 packages=(
     python3
-    python3-full
-    python3-venv
     python3-pip
     python3-serial
     git
@@ -38,16 +36,21 @@ if ! apt-get install -y "${packages[@]}"; then
     apt-get install -y "${packages[@]}"
 fi
 
+if ! python3 -m pip show virtualenv >/dev/null 2>&1; then
+    python3 -m pip install --user --upgrade virtualenv
+fi
+
 if [ ! -x "$p_dir/vrastberry/bin/python" ]; then
-    python3 -m venv \
+    python3 -m virtualenv \
         --system-site-packages \
         "$p_dir/vrastberry"
 fi
 
 py="$p_dir/vrastberry/bin/python"
+pip="$p_dir/vrastberry/bin/pip"
 
 "$py" -m pip install --upgrade pip
-"$py" -m pip install -r "$p_dir/requirements.txt"
+"$pip" install -r "$p_dir/requirements.txt"
 
 if ! command -v arduino-cli >/dev/null 2>&1; then
     tmp_dir="$(mktemp -d)"

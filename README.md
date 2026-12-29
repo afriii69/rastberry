@@ -39,10 +39,9 @@ from Ubuntu and Armbian-based Linux systems.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git curl python3-full python3-venv
+sudo apt-get install -y git curl
 git clone https://github.com/afriii69/rastberry.git ~/rastberry
-cd ~/rastberry
-sudo bash install.sh
+sudo bash ~/rastberry/install.sh
 ```
 
 ### Manual Installation
