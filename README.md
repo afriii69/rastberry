@@ -1,7 +1,8 @@
 # 🍓 Rastberry Bridge
 
-A lightweight Python library and CLI for controlling Arduino hardware
-from Ubuntu and Armbian-based Linux systems.
+A lightweight Python library and CLI for controlling Arduino hardware from Ubuntu and Armbian-based Linux systems.
+
+Rastberry Bridge provides a simple interface for controlling Arduino boards using Python applications over a USB serial connection.
 
 ## Features
 
@@ -14,16 +15,16 @@ from Ubuntu and Armbian-based Linux systems.
 - Software UART
 - EEPROM read and write
 - Arduino firmware compiler and uploader
-- Python virtual environment
+- Python virtual environment management
 - Python library manager
 
 ## Supported Hardware
 
 | Board | Configuration |
 |---|---|
-| Arduino Uno | uno |
-| Arduino Nano | nano |
-| Arduino Nano Old Bootloader | nano-old |
+| Arduino Uno | `uno` |
+| Arduino Nano | `nano` |
+| Arduino Nano Old Bootloader | `nano-old` |
 
 ## Requirements
 
@@ -69,31 +70,19 @@ rastberry version
 
 ### Compile Firmware
 
-Arduino Uno:
-
 ```bash
 rastberry compile --board uno
-```
-
-Arduino Nano:
-
-```bash
 rastberry compile --board nano
-```
-
-Arduino Nano Old Bootloader:
-
-```bash
 rastberry compile --board nano-old
 ```
 
-Compile without uploading:
+### Compile Without Uploading
 
 ```bash
 rastberry compile --board nano --compile-only
 ```
 
-Specify serial port:
+### Specify Serial Port
 
 ```bash
 rastberry compile --board nano --port /dev/ttyUSB0
@@ -101,295 +90,56 @@ rastberry compile --board nano --port /dev/ttyUSB0
 
 ### Run Python Programs
 
-Run default application:
-
 ```bash
 rastberry run
-```
-
-Run custom application:
-
-```bash
 rastberry run project/oled_test.py
 ```
 
-## Python Library
-
-Import Rastberry modules:
-
-```python
-from rastberrylib import Bridge, GPIO, I2C, SPI, Servo
-```
-
-Initialize connection:
-
-```python
-bridge = Bridge("/dev/ttyUSB0")
-```
-
-Default serial baudrate:
-
-```text
-115200
-```
-
-## GPIO Tutorial
-
-### Digital Output
-
-```python
-from rastberrylib import Bridge, GPIO
-import time
-
-bridge = Bridge("/dev/ttyUSB0")
-gpio = GPIO(bridge)
-
-LED = 2
-gpio.setup(LED, GPIO.OUT)
-
-try:
-    while True:
-        gpio.output(LED, GPIO.HIGH)
-        print("LED ON")
-        time.sleep(1)
-
-        gpio.output(LED, GPIO.LOW)
-        print("LED OFF")
-        time.sleep(1)
-
-except KeyboardInterrupt:
-    pass
-
-finally:
-    bridge.close()
-```
-
-### Digital Input
-
-```python
-from rastberrylib import Bridge, GPIO
-
-bridge = Bridge("/dev/ttyUSB0")
-gpio = GPIO(bridge)
-
-BUTTON = 2
-gpio.setup(BUTTON, GPIO.PULLUP)
-
-try:
-    while True:
-        print(gpio.input(BUTTON))
-
-finally:
-    bridge.close()
-```
-
-### Analog Input
-
-Arduino Nano analog pins use numbers 14-19.
-
-| Arduino | Rastberry |
-|---|---|
-| A0 | 14 |
-| A1 | 15 |
-| A2 | 16 |
-| A3 | 17 |
-| A4 | 18 |
-| A5 | 19 |
-
-Example:
-
-```python
-from rastberrylib import Bridge, GPIO
-
-bridge = Bridge("/dev/ttyUSB0")
-gpio = GPIO(bridge)
-
-print("ADC A0:", gpio.analogRead(14))
-
-bridge.close()
-```
-
-### PWM
-
-Supported PWM pins:
-
-```text
-3, 5, 6, 9, 10, 11
-```
-
-Example:
-
-```python
-from rastberrylib import Bridge, GPIO
-
-bridge = Bridge("/dev/ttyUSB0")
-gpio = GPIO(bridge)
-
-gpio.setup(9, GPIO.OUT)
-gpio.pwm(9, 128)
-
-bridge.close()
-```
-
-PWM range: 0-255.
-
-## I2C Tutorial
-
-### Initialize I2C
-
-```python
-from rastberrylib import Bridge, I2C
-
-bridge = Bridge("/dev/ttyUSB0")
-i2c = I2C(bridge, speed=100000)
-```
-
-### Scan Devices
-
-```python
-devices = i2c.scan()
-
-for address in devices:
-    print(hex(address))
-
-bridge.close()
-```
-
-### Write Data
-
-```python
-i2c.writeto(0x3C, [0x00, 0xAE])
-```
-
-### Read Data
-
-```python
-data = i2c.readfrom(0x3C, 4)
-print(data)
-```
-
-### I2C Wiring
-
-| Arduino Nano | I2C Device |
-|---|---|
-| A4 | SDA |
-| A5 | SCL |
-| 5V | VCC (if supported) |
-| GND | GND |
-
-Default I2C speed: 100 kHz.
-
-## SPI
-
-Arduino Nano SPI pins:
-
-| Pin | Function |
-|---|---|
-| D10 | SS |
-| D11 | MOSI |
-| D12 | MISO |
-| D13 | SCK |
-
-Firmware supports SPI initialization and hexadecimal data transfer.
-
-Default configuration:
-- Speed: 1 MHz
-- Mode: 0
-- Bit order: MSB first
-
-## Servo
-
-The Arduino firmware supports:
-
-- SERVO_ATTACH
-- SERVO_WRITE
-
-Servo angle range: 0-180 degrees.
-
-Use a suitable external power supply when necessary.
-
-## EEPROM
-
-Firmware supports:
-
-- EEPROM_READ
-- EEPROM_WRITE
-
-EEPROM data is non-volatile and remains stored after power loss.
-
-## Python Library Manager
-
-Install packages:
+### Python Library Manager
 
 ```bash
 rastberry lib install requests
-```
-
-Install OLED dependencies:
-
-```bash
-rastberry lib install pillow adafruit-circuitpython-ssd1306
-```
-
-List packages:
-
-```bash
+rastberry lib install pillow requests
 rastberry lib list
-```
-
-Update packages:
-
-```bash
 rastberry lib update requests
-```
-
-Uninstall packages:
-
-```bash
 rastberry lib uninstall requests
-```
-
-Export dependencies:
-
-```bash
 rastberry lib freeze
 ```
 
-## Troubleshooting
+## Python Quick Start
 
-### Arduino Not Detected
+```python
+from rastberrylib import Bridge, GPIO, I2C, SPI, Servo
 
-```bash
-ls /dev/ttyUSB*
+bridge = Bridge("/dev/ttyUSB0")
+
+try:
+    gpio = GPIO(bridge)
+    gpio.setup(2, GPIO.OUT)
+    gpio.output(2, GPIO.HIGH)
+
+finally:
+    bridge.close()
 ```
 
-Check USB devices:
+Default serial baudrate: `115200`.
 
-```bash
-dmesg | grep tty
-```
+## Documentation
 
-### Permission Denied
+Detailed hardware tutorials, Python API references, and troubleshooting guides are available in the `document/` directory.
 
-```bash
-sudo usermod -aG dialout $USER
-```
+**See [Documentation](document/README.md) for complete tutorials.**
 
-Log out and log in again.
-
-### Bridge Not Detected
-
-Check:
-- Arduino firmware is uploaded.
-- Correct serial port is selected.
-- Baudrate is 115200.
-- No other application is using the serial port.
-
-### Python Module Not Found
-
-```bash
-./vrastberry/bin/python -c "import rastberrylib; print('OK')"
-```
+| Documentation | Description |
+|---|---|
+| [GPIO](document/gpio.md) | Digital input, output, analog input and PWM |
+| [I2C](document/i2c.md) | I2C communication and device scanning |
+| [SPI](document/spi.md) | SPI configuration and communication |
+| [Servo](document/servo.md) | Servo control |
+| [EEPROM](document/eeprom.md) | EEPROM read and write |
+| [Python Library](document/python-library.md) | Python library usage |
+| [Library Manager](document/library-manager.md) | Python package management |
+| [Troubleshooting](document/troubleshooting.md) | Common problems and solutions |
 
 ## Project Structure
 
@@ -397,6 +147,7 @@ Check:
 rastberry/
 ├── bridge/
 ├── build/
+├── document/
 ├── example/
 ├── project/
 ├── rastberrylib/
@@ -405,6 +156,7 @@ rastberry/
 ├── install.sh
 ├── rastberry-cli
 ├── requirements.txt
+├── generate_docs.py
 └── README.md
 ```
 
@@ -421,14 +173,12 @@ Contributions are welcome!
 
 Apache License 2.0.
 
-See LICENSE for details.
+See [LICENSE](LICENSE) for details.
 
 ## About Rastberry
 
-Rastberry Bridge makes Arduino hardware accessible through Python
-applications running on Linux systems.
+Rastberry Bridge makes Arduino hardware accessible through Python applications running on Linux systems.
 
-GitHub:
-https://github.com/afriii69/rastberry
+GitHub: https://github.com/afriii69/rastberry
 
 If you find this project useful, please give it a star!
